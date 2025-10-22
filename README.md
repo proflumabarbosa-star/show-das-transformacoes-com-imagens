@@ -2,6 +2,9 @@
 
 Este é um jogo educacional interativo desenvolvido em HTML, CSS e JavaScript, destinado a alunos do Ensino Fundamental. Ele tem como objetivo ensinar sobre **transformações físicas e químicas** de maneira visual e intuitiva, utilizando imagens representativas das transformações.
 
+## Para jogar:
+https://github.com/proflumabarbosa-star/show-das-transformacoes-com-imagens/blob/main/qrcodeshowcomimagens.png
+
 ## Funcionalidades
 
 - Perguntas apresentadas com **imagens ilustrativas** das transformações.
