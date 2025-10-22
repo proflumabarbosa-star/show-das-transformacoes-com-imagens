@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show das Transformações Físicas e Químicas</title>
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f0f4c3;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+    .tela { display: none; width: 100%; max-width: 800px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 30px; text-align: center; }
+    .ativa { display: block; }
+    #tela-inicial { background-color: #fbe3a6; }
+    #tela-inicial img { width: 180px; margin-bottom: 20px; }
+    #tela-inicial h1 { font-size: 2em; color: #1a237e; margin-bottom: 15px; }
+    #tela-inicial p { color: #1a237e; font-size: 1em; font-weight: bold; margin-top: 20px; }
+    #tela-inicial button { background-color: #4caf50; color: white; border: none; padding: 15px 25px; font-size: 1.1em; border-radius: 10px; cursor: pointer; transition: 0.3s; margin-top: 20px; }
+    #tela-inicial button:hover { background-color: #388e3c; }
+    #tela-jogo { background-color: #fbe3a6; }
+    h2 { color: #1a237e; text-align: center; margin-bottom: 15px; }
+    #placar { background-color: #00796b; color: white; padding: 10px; border-radius: 8px; font-weight: bold; margin-bottom: 20px; }
+    #pergunta-area { background-color: #fff; padding: 20px; border-radius: 15px; border-left: 8px solid #4caf50; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    #pergunta-imagem { width: 100%; max-width: 300px; margin-bottom: 10px; }
+    #legenda-imagem { color: #555; font-size: 1.5em; margin-bottom: 15px; }
+    .opcoes button { display: block; width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 8px; background-color: #b2dfdb; color: #004d40; font-size: 1.05em; cursor: pointer; transition: background-color 0.3s, transform 0.1s; }
+    .opcoes button:hover { background-color: #80cbc4; transform: scale(1.02); }
+    .opcoes button.correct { background-color: #4caf50; color: white; }
+    .opcoes button.incorrect { background-color: #f44336; color: white; }
+    .botoes-ajuda { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .botoes-ajuda button { flex-grow: 1; padding: 10px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; }
+    #btn-pular { background-color: #0288d1; }
+    #btn-consultar { background-color: #00796b; }
+    #btn-desistir { background-color: #c62828; }
+    #btn-proxima { display: none; background-color: #1a237e; color: white; border: none; border-radius: 8px; padding: 15px; font-size: 1.1em; margin-top: 15px; width: 100%; cursor: pointer; }
+    #feedback-area { font-weight: bold; margin-top: 15px; min-height: 25px; }
+    #tela-final { background-color: #fbe3a6; }
+    #tela-final img { width: 180px; margin-bottom: 20px; }
+    #tela-final h2 { color: #1a237e; }
+    #tela-final button { background-color: #4caf50; color: white; border: none; padding: 12px 25px; font-size: 1.1em; border-radius: 10px; cursor: pointer; margin-top: 15px; }
+    #tela-final button:hover { background-color: #388e3c; }
+</style>
+</head>
+<body>
+
+<div id="tela-inicial" class="tela ativa">
+    <img src="capa.png" alt="Tia Luma">
+    <h1>Show das Transformações<br>Físicas e Químicas</h1>
+    <button onclick="iniciarJogo()">Iniciar o Show das Transformações!</button>
+    <p>A ciência é cheia de descobertas —<br>e cada erro é um passo para acertar!</p>
+</div>
+
+<div id="tela-jogo" class="tela">
+    <h2>Show das Transformações Físicas e Químicas</h2>
+    <div id="placar">Questão: <span id="num-questao">1</span> de <span id="total-questoes">3</span> | Acertos: <span id="acertos">0</span></div>
+
+    <div id="pergunta-area">
+        <img id="pergunta-imagem" src="" alt="Transformação">
+        <p id="legenda-imagem"></p>
+        <div class="opcoes" id="opcoes-area"></div>
+    </div>
+
+    <div class="botoes-ajuda">
+        <button id="btn-pular" onclick="usarPular()">Pular (1)</button>
+        <button id="btn-consultar" onclick="usarConsultarCaderno()">Consultar Caderno (1)</button>
+        <button id="btn-desistir" onclick="usarDesistir()">Desistir</button>
+    </div>
+
+    <div id="feedback-area"></div>
+    <button id="btn-proxima" onclick="proximaQuestao()">Próxima Questão »</button>
+</div>
+
+<div id="tela-final" class="tela">
+    <img src="capa.png" alt="Tia Luma parabenizando">
+    <h2>Parabéns, cientista!</h2>
+    <p id="mensagem-final"></p>
+    <button onclick="voltarInicio()">Jogar Novamente</button>
+</div>
+
+<script>
+const questoes = [
+    { imagem: "imagens/congelamento.png", resposta: "Física", legenda: "Água congelando" },
+    { imagem: "imagens/amassar_latinha.png", resposta: "Física", legenda: "Amassar a latinha" },
+    { imagem: "imagens/queima_papel.png", resposta: "Química", legenda: "Papel queimando" },
+    { imagem: "imagens/fermentacao.png", resposta: "Química", legenda: "Massa fermentando" },
+    { imagem: "imagens/apodrecimento.png", resposta: "Química", legenda: "Fruta apodrecendo" },
+    { imagem: "imagens/evaporacao.png", resposta: "Física", legenda: "Água evaporando" },
+    { imagem: "imagens/ferrugem.png", resposta: "Química", legenda: "Metal enferrujado" },
+    { imagem: "imagens/assar_bolo.png", resposta: "Química", legenda: "Assar bolo" },
+    { imagem: "imagens/mistura_sal.png", resposta: "Física", legenda: "Misturar água e sal" }
+];
+
+let questoesAtuais = [], indiceAtual = 0, acertos = 0, pulosRestantes = 1, consultasRestantes = 1;
+const telas = document.querySelectorAll('.tela');
+const perguntaImagem = document.getElementById('pergunta-imagem');
+const legendaImagem = document.getElementById('legenda-imagem');
+const opcoesArea = document.getElementById('opcoes-area');
+const feedbackArea = document.getElementById('feedback-area');
+const placarAcertos = document.getElementById('acertos');
+const placarNumQuestao = document.getElementById('num-questao');
+const placarTotalQuestoes = document.getElementById('total-questoes');
+const btnProxima = document.getElementById('btn-proxima');
+const btnPular = document.getElementById('btn-pular');
+const btnConsultar = document.getElementById('btn-consultar');
+
+function trocarTela(id) {
+    telas.forEach(t => t.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+}
+
+function embaralhar(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function iniciarJogo() {
+    questoesAtuais = embaralhar([...questoes]);
+    indiceAtual = 0; acertos = 0; pulosRestantes = 1; consultasRestantes = 1;
+    placarTotalQuestoes.textContent = questoesAtuais.length;
+    placarAcertos.textContent = acertos;
+    btnPular.disabled = false; btnConsultar.disabled = false;
+    trocarTela('tela-jogo'); carregarQuestao();
+}
+
+function carregarQuestao() {
+    if (indiceAtual >= questoesAtuais.length) return finalizarJogo();
+    const q = questoesAtuais[indiceAtual];
+    placarNumQuestao.textContent = indiceAtual + 1;
+    perguntaImagem.src = q.imagem;
+    legendaImagem.textContent = q.legenda;
+    opcoesArea.innerHTML = '';
+    feedbackArea.textContent = '';
+    btnProxima.style.display = 'none';
+    ["Física","Química"].forEach(opcao => {
+        const btn = document.createElement('button');
+        btn.textContent = opcao;
+        btn.onclick = () => verificarResposta(btn, opcao, q.resposta);
+        opcoesArea.appendChild(btn);
+    });
+}
+
+function verificarResposta(btn, opcao, resposta) {
+    document.querySelectorAll('.opcoes button').forEach(b => b.disabled = true);
+    if (opcao === resposta) {
+        btn.classList.add('correct'); acertos++; placarAcertos.textContent = acertos;
+        feedbackArea.innerHTML = '<span style="color:green;">ACERTOU! TRANSFORMAÇÃO DETECTADA!</span>';
+    } else {
+        btn.classList.add('incorrect');
+        document.querySelectorAll('.opcoes button').forEach(b => { if(b.textContent===resposta)b.classList.add('correct'); });
+        feedbackArea.innerHTML = `<span style="color:red;">ERROU! Resposta correta: ${resposta}</span>`;
+    }
+    btnProxima.style.display = 'block';
+}
+
+function proximaQuestao() { indiceAtual++; carregarQuestao(); }
+
+function usarPular() { if(pulosRestantes>0 && confirm("Deseja pular esta questão?")){ pulosRestantes--; indiceAtual++; carregarQuestao(); if(pulosRestantes===0)btnPular.disabled=true; } }
+
+function usarConsultarCaderno() { if(consultasRestantes>0 && confirm("Deseja consultar o caderno?")){ consultasRestantes--; const q=questoesAtuais[indiceAtual]; feedbackArea.innerHTML=`<span style="color:blue;">CONSULTA: Resposta é ${q.resposta}</span>`; document.querySelectorAll('.opcoes button').forEach(b=>{ b.disabled=true; if(b.textContent===q.resposta)b.classList.add('correct'); }); btnProxima.style.display='block'; if(consultasRestantes===0)btnConsultar.disabled=true; } }
+
+function usarDesistir(){ if(confirm("Deseja desistir do jogo?")) finalizarJogo(true); }
+
+function finalizarJogo(desistiu=false){
+    const total=questoesAtuais.length;
+    const aproveitamento=((acertos/total)*100).toFixed(2);
+    const mensagem=desistiu ? `Você desistiu com ${acertos} acertos.` : `Você acertou ${acertos} de ${total} questões.<br>Aproveitamento: ${aproveitamento}%`;
+    document.getElementById('mensagem-final').innerHTML=mensagem;
+    trocarTela('tela-final');
+}
+
+function voltarInicio(){ trocarTela('tela-inicial'); }
+</script>
+
+</body>
+</html>
