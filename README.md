@@ -32,20 +32,13 @@ https://github.com/proflumabarbosa-star/show-das-transformacoes-com-imagens/blob
 / (raiz do projeto)
 │
 ├─ index.html # Página principal do jogo
-├─ style.css # (Opcional) arquivo separado de estilos
-├─ script.js # (Opcional) arquivo separado de JavaScript
 └─ imagens/ # Pasta contendo imagens das transformações
-├─ congelamento.png
-├─ derretimento.png
-├─ queima_papel.png
-└─ fermentacao.png
-
 
 ## Tecnologias Utilizadas
 
 - HTML5
 - CSS3
-- JavaScript (ES6)
+- JavaScript
 
 ## Como Rodar
 
